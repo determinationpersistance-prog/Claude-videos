@@ -4,7 +4,7 @@ export type Callout = {
   /** "top" sits just under the TikTok/IG top UI, "mid" sits above captions */
   position?: "top" | "mid"; color?: string;
 };
-export type Sfx = { name: "whoosh" | "pop" | "ding" | "click" | "impact" | "riser"; at: number; volume?: number };
+export type Sfx = { name: "whoosh" | "pop" | "ding" | "click" | "impact" | "riser" | "glitch" | "boom" | "flash"; at: number; volume?: number };
 export type Zoom = { start: number; end: number; scale: number };
 export type Cut = { start: number; end: number }; // source-time ranges to KEEP
 

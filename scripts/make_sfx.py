@@ -69,3 +69,21 @@ f = 200 + 1600 * x ** 2
 tone = np.sin(2 * np.pi * np.cumsum(f) / SR) * 0.4
 nz = onepole_lp(rng.standard_normal(len(tt)), 500 + 6000 * x ** 2)
 save("riser", (tone + nz) * x ** 2, 0.6)
+
+# glitch: stuttered bit-crushed noise/tone bursts
+tt = t(0.35); sig = np.zeros(len(tt))
+for k in range(6):
+    s = int(len(tt) * k / 6); e = s + int(len(tt) / 6 * rng.uniform(0.4, 0.9))
+    f = rng.uniform(200, 1800)
+    sig[s:e] = np.sign(np.sin(2 * np.pi * f * tt[s:e])) * 0.5 + rng.standard_normal(e - s) * 0.5
+sig = np.round(sig * 4) / 4
+save("glitch", sig * np.exp(-tt * 3), 0.55)
+
+# boom: deep sub drop (808-style) for kills
+tt = t(1.4); f = 180 * np.exp(-tt * 9) + 42
+boom = np.tanh(2.5 * np.sin(2 * np.pi * np.cumsum(f) / SR)) * np.exp(-tt * 2.2)
+save("boom", boom, 0.9)
+
+# flash: bright short noise swell for white-flash transitions
+tt = t(0.3); x = tt / 0.3
+save("flash", (rng.standard_normal(len(tt)) - onepole_lp(rng.standard_normal(len(tt)), 3000)) * np.sin(np.pi * x) ** 2, 0.5)
