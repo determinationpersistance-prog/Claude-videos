@@ -1,0 +1,10 @@
+{
+  "name": "perplexity-mcp",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "MCP server exposing ask_perplexity (adapted from github.com/letsbuildagent/perplexity-tool, MIT)",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.0.0"
+  }
+}
