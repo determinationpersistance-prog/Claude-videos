@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "geo-sleuth": {
+      "commit": "4f62919e0df45241148ccdd681bf51521a644534",
+      "computedHash": "271537f30f2eb788250cb15ac5149e630c67e5edfa401060c8708aecf60418d0",
+      "skillPath": "skills/geo-sleuth/SKILL.md",
+      "source": "Oldcircle/geo-sleuth",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
