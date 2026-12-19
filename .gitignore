@@ -6,3 +6,4 @@ public/*.wav
 raw/
 *.log
 public/poster/
+.omc/
