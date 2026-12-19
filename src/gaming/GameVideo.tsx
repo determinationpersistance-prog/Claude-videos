@@ -47,7 +47,7 @@ export const GameVideo: React.FC<{ edit: GamingEdit }> = ({ edit }) => {
   const g = edit.grade ?? {};
   const blurOnZoom = scale > 1.02 && scale < 1.1 ? 2 : 0; // fake zoom-blur while punching in
 
-  let cursor = 0;
+  let cum = 0; // seconds; frame boundaries from cumulative time so cuts never drift off the beat
   return (
     <AbsoluteFill style={{ backgroundColor: "#000", overflow: "hidden" }}>
       <RgbSplitDefs amount={rgb} />
@@ -62,9 +62,9 @@ export const GameVideo: React.FC<{ edit: GamingEdit }> = ({ edit }) => {
         }}
       >
         {edit.segments.map((s, i) => {
-          const len = Math.round(segLen(s) * fps);
-          const from = cursor;
-          cursor += len;
+          const from = Math.round(cum * fps);
+          cum += segLen(s);
+          const len = Math.round(cum * fps) - from;
           const rate = s.rate ?? 1;
           const common = { src: staticFile(edit.src), trimBefore: Math.round(s.start * fps), playbackRate: rate };
           return (
@@ -73,11 +73,11 @@ export const GameVideo: React.FC<{ edit: GamingEdit }> = ({ edit }) => {
                 <AbsoluteFill>
                   <OffthreadVideo {...common} muted style={{ width: "100%", height: "100%", objectFit: "cover", filter: "blur(28px) brightness(0.55)", transform: "scale(1.15)" }} />
                   <AbsoluteFill style={{ justifyContent: "center" }}>
-                    <OffthreadVideo {...common} volume={edit.gameVolume ?? 1} style={{ width: "100%", objectFit: "contain" }} />
+                    <OffthreadVideo {...common} volume={s.volume ?? edit.gameVolume ?? 1} style={{ width: "100%", objectFit: "contain" }} />
                   </AbsoluteFill>
                 </AbsoluteFill>
               ) : (
-                <OffthreadVideo {...common} volume={edit.gameVolume ?? 1}
+                <OffthreadVideo {...common} volume={s.volume ?? edit.gameVolume ?? 1}
                   style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: `${s.focusX ?? 50}% 50%` }} />
               )}
             </Sequence>

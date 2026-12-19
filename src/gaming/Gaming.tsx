@@ -1,5 +1,5 @@
 import React from "react";
-import { AbsoluteFill, Audio, Sequence, staticFile, useVideoConfig } from "remotion";
+import { AbsoluteFill, Audio, interpolate, Sequence, staticFile, useVideoConfig } from "remotion";
 import { CTA } from "../components/Graphics";
 import { SafeZoneOverlay } from "../components/SafeZoneOverlay";
 import { SfxTrack } from "../components/SfxTrack";
@@ -19,12 +19,12 @@ export const Gaming: React.FC<GamingProps> = ({ edit, showSafeZone }) => {
       <Vignette />
       {edit.hook ? (
         <Sequence from={F(edit.hook.start)} durationInFrames={F(edit.hook.end - edit.hook.start)}>
-          <GlitchTitle text={edit.hook.text} durFrames={F(edit.hook.end - edit.hook.start)} size={96} top={SAFE.top + 40} color="#FFD60A" />
+          <GlitchTitle text={edit.hook.text} sub={edit.hookSub} durFrames={F(edit.hook.end - edit.hook.start)} size={130} top={SAFE.top + 10} color="#FFD60A" />
         </Sequence>
       ) : null}
       {edit.texts.map((tx, i) => (
         <Sequence key={i} from={F(tx.start)} durationInFrames={F(tx.end - tx.start)}>
-          <GlitchTitle text={tx.text} sub={tx.sub} color={tx.color} durFrames={F(tx.end - tx.start)} />
+          <GlitchTitle text={tx.text} sub={tx.sub} color={tx.color} top={tx.top} size={tx.size} durFrames={F(tx.end - tx.start)} />
         </Sequence>
       ))}
       {edit.flashes.map((f, i) => (
@@ -35,7 +35,13 @@ export const Gaming: React.FC<GamingProps> = ({ edit, showSafeZone }) => {
           <CTA text={edit.cta.text} sub={edit.cta.sub} durFrames={F(edit.cta.end - edit.cta.start)} />
         </Sequence>
       ) : null}
-      {edit.music ? <Audio src={staticFile(edit.music.src)} volume={edit.music.volume ?? 0.6} trimBefore={F(edit.music.start ?? 0)} /> : null}
+      {edit.music ? (
+        <Audio src={staticFile(edit.music.src)} trimBefore={F(edit.music.start ?? 0)}
+          volume={(f) => {
+            const v = edit.music!.volume ?? 0.6; const fo = edit.music!.fadeOut;
+            return fo ? v * interpolate(f, [F(fo), F(fo) + 20], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }) : v;
+          }} />
+      ) : null}
       <SfxTrack sfx={edit.sfx} />
       {showSafeZone ? <SafeZoneOverlay /> : null}
     </AbsoluteFill>

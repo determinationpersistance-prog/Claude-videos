@@ -5,8 +5,9 @@ export type GSegment = {
   rate?: number;                    // playback speed (0.5 = slow-mo)
   layout?: "crop" | "fit";          // crop = fill 9:16 around hero; fit = whole frame over blurred bg
   focusX?: number;                  // 0..100, horizontal crop centre (default 50 = hero)
+  volume?: number;                  // game-audio volume for this segment (overrides gameVolume)
 };
-export type GText = { text: string; sub?: string; start: number; end: number; color?: string };
+export type GText = { text: string; sub?: string; start: number; end: number; color?: string; top?: number; size?: number };
 export type GamingEdit = {
   src: string; fps: number; width?: number; height?: number;
   segments: GSegment[];
@@ -18,7 +19,8 @@ export type GamingEdit = {
   sfx: Sfx[];
   grade?: { contrast?: number; saturate?: number; brightness?: number };
   gameVolume?: number;
-  music?: { src: string; volume?: number; start?: number };
+  music?: { src: string; volume?: number; start?: number; fadeOut?: number };
+  hookSub?: string;
   hook?: { text: string; start: number; end: number };
   cta?: { text: string; sub?: string; start: number; end: number };
 };
