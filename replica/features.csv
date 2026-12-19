@@ -1,0 +1,58 @@
+feature,area,priority,original,clone,notes
+Upload MP4 or MOV from computer,upload,must,yes,no,
+Pick transcription language or auto-detect,upload,must,yes,no,118 languages in original; faster-whisper here
+Word-level transcript with timings,transcript,must,yes,no,scripts/transcribe.py already does this
+Edit a word in the transcript,transcript,must,yes,no,
+Delete words or sentences to cut the video,transcript,must,yes,no,text-based trimming
+Remove silences at a chosen pace (natural fast extra-fast),transcript,must,yes,no,
+Animated word-by-word captions,captions,must,yes,no,src/components/Captions.tsx exists
+Caption style templates,captions,must,yes,no,design your own styles; do not copy theirs
+Change caption font colour size and position,captions,must,yes,no,
+Highlight key words in colour,captions,must,yes,no,highlightWords exists in edit.json
+Keep captions out of platform UI (safe zone),captions,must,yes,no,safezone.ts exists
+Live preview in the browser,editor,must,yes,no,Remotion Player
+Project list with processing status,projects,must,yes,no,
+Render queue with progress and failure reasons,export,must,yes,no,
+Export vertical MP4 at 1080p,export,must,yes,no,
+Download SRT subtitle file,export,must,yes,no,
+Hook title at the start,captions,should,yes,no,hook exists in edit.json
+Emojis on captions,captions,should,yes,no,
+Auto zooms and punch-ins,effects,should,yes,no,zooms exists in edit.json; auto-placement is new
+Sound effects on cuts and highlights,audio,should,yes,no,synthesized SFX exist in public/sfx
+Background music with volume and fade,audio,should,yes,no,your own licensed tracks
+Insert your own B-roll clips and images,b-roll,should,yes,no,
+B-roll layouts (cover split picture-in-picture),b-roll,should,yes,no,
+Auto B-roll matched to what is said,b-roll,should,yes,no,needs a licensed stock source or your own library
+Transitions between B-roll and shots,effects,should,yes,no,
+Remove bad takes with AI,transcript,should,yes,no,
+Clean audio (noise removal),audio,should,yes,no,
+Low-confidence words marked for review,transcript,should,yes,no,
+Custom words dictionary,transcript,should,yes,no,
+Presets: save and reuse all project settings,presets,should,yes,no,
+Brand kit: fonts colours logos,presets,should,yes,no,
+Media library for your own video image audio,library,should,yes,no,
+Magic Clips: long video to ranked shorts,clips,should,yes,no,
+Clip length choice (auto under 30 30-59 60-89),clips,should,yes,no,
+Reframe 16:9 to 9:16 following the speaker,clips,should,yes,no,hard part
+Virality score per clip (hook emotion story shareability),clips,should,yes,no,an AI estimate; label it as one
+AI full edit of a talking-head video in a chosen style,ai edit,could,yes,no,
+Chat to change an AI edit in plain words,ai edit,could,yes,no,
+Template built from a pasted reel,ai edit,could,yes,no,
+AI B-roll generated from a prompt,b-roll,could,yes,no,needs a video generation model
+Translate captions to other languages,captions,could,yes,no,
+AI description and hashtags for posting,publish,could,yes,no,
+Export 2K and 4K and 60 fps,export,could,yes,no,
+Other aspect ratios (4:5 1:1 16:9 original),export,could,yes,no,
+Import from Google Drive,upload,could,yes,no,
+Publish or schedule to social platforms,publish,could,yes,no,needs each platform's API and app review
+Published posts with analytics,publish,could,yes,no,
+Public preview page for an export,sharing,could,yes,no,
+Team workspace and invites,team,could,yes,no,internal tool; one workspace may be enough
+Webhook when a project completes,api,could,yes,no,
+Plans credits and billing,billing,skip,yes,skip,internal tool for your own business; no billing needed
+Public API with keys and rate limits,api,skip,yes,skip,not needed for internal use
+Stock B-roll GIF music and SFX catalogues,b-roll,skip,yes,skip,licensed content they own or license
+AI avatars and voice clones,avatars,skip,yes,skip,separate product on third-party models
+Eye contact correction,ai edit,skip,yes,skip,needs a specialised model
+Import from a YouTube link,upload,skip,yes,skip,downloading from YouTube conflicts with its terms
+iPhone app,mobile,skip,yes,skip,web first
