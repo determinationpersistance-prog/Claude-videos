@@ -34,9 +34,13 @@ npm_install "$repo/tools/perplexity-mcp"
 [ -d "$classic" ] || git clone -q --depth 1 https://github.com/kenimo49/opencut-classic.git "$classic"
 [ -d "$mcp" ] || git clone -q --depth 1 https://github.com/kenimo49/opencut-mcp.git "$mcp"
 
-# Let the MCP use the preinstalled Chromium (its Playwright pins another build).
-if ! grep -q OPENCUT_CHROMIUM_PATH "$mcp/src/browser.ts"; then
-  sed -i 's|chromium.launch({ headless: HEADLESS })|chromium.launch({ headless: HEADLESS, executablePath: process.env.OPENCUT_CHROMIUM_PATH \|\| undefined })|' "$mcp/src/browser.ts"
+# Local fixes to opencut-mcp (made against kenimo49/opencut-mcp@9771b30):
+# use the preinstalled Chromium, correct split/delete/move/trim arguments,
+# and have opencut_export write the file to disk. Not fatal if upstream moves on.
+patch="$repo/tools/opencut-mcp/opencut-mcp.patch"
+if ! git -C "$mcp" apply --reverse --check "$patch" 2>/dev/null; then
+  git -C "$mcp" checkout -- src
+  git -C "$mcp" apply "$patch" || log "opencut-mcp.patch did not apply; opencut tools may misbehave"
 fi
 [ -f "$classic/apps/web/.env.local" ] || cp "$classic/apps/web/.env.example" "$classic/apps/web/.env.local"
 

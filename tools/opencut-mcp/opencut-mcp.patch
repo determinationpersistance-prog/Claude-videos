@@ -1,0 +1,174 @@
+diff --git a/src/browser.ts b/src/browser.ts
+index 0d81420..784dbf4 100644
+--- a/src/browser.ts
++++ b/src/browser.ts
+@@ -49,7 +49,10 @@ class SessionHolder {
+ 	}
+ 
+ 	private async createSession(): Promise<EditorSession> {
+-		const browser = await chromium.launch({ headless: HEADLESS });
++		const browser = await chromium.launch({
++			headless: HEADLESS,
++			executablePath: process.env.OPENCUT_CHROMIUM_PATH || undefined,
++		});
+ 		const context = await browser.newContext({
+ 			viewport: { width: 1600, height: 900 },
+ 			recordVideo: VIDEO_DIR
+diff --git a/src/index.ts b/src/index.ts
+index 20741cc..f08c9ad 100644
+--- a/src/index.ts
++++ b/src/index.ts
+@@ -44,7 +44,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
+ 		{ name: "opencut_delete", description: "Delete element(s).", inputSchema: zodToJson(DeleteInput) },
+ 		{ name: "opencut_undo", description: "Undo the last command.", inputSchema: emptyInputSchema },
+ 		{ name: "opencut_redo", description: "Redo the last undone command.", inputSchema: emptyInputSchema },
+-		{ name: "opencut_export", description: "Trigger renderer.exportProject and wait for completion.", inputSchema: zodToJson(ExportInput) },
++		{ name: "opencut_export", description: "Render the timeline and write it to outputPath (default /tmp/opencut-export-<ts>.<format>). Returns the file path and size.", inputSchema: zodToJson(ExportInput) },
+ 		{ name: "opencut_screenshot", description: "Screenshot the editor viewport for debugging.", inputSchema: zodToJson(ScreenshotInput) },
+ 	],
+ }));
+diff --git a/src/schemas.ts b/src/schemas.ts
+index 4cb936d..76d3586 100644
+--- a/src/schemas.ts
++++ b/src/schemas.ts
+@@ -45,6 +45,7 @@ export const ExportInput = z.object({
+ 	quality: z.enum(["low", "medium", "high"]).default("medium"),
+ 	fps: z.number().optional(),
+ 	includeAudio: z.boolean().default(true),
++	outputPath: z.string().optional(),
+ });
+ 
+ export const ScreenshotInput = z.object({ path: z.string().optional() });
+diff --git a/src/tools.ts b/src/tools.ts
+index 749bd9f..8afdf40 100644
+--- a/src/tools.ts
++++ b/src/tools.ts
+@@ -3,6 +3,7 @@
+  * scripts (scripts/demo.ts). Each function runs in the browser context via
+  * evalInEditor and returns plain JSON.
+  */
++import { writeFile } from "node:fs/promises";
+ import { evalInEditor, getSession } from "./browser.js";
+ 
+ export type AddTrackInput = {
+@@ -36,6 +37,7 @@ export type ExportInput = {
+ 	quality: "low" | "medium" | "high";
+ 	fps?: number;
+ 	includeAudio: boolean;
++	outputPath?: string;
+ };
+ export type ScreenshotInput = { path?: string };
+ 
+@@ -202,9 +204,19 @@ export async function insertClip(input: InsertClipInput) {
+ export async function splitAt(input: SplitAtInput) {
+ 	return evalInEditor<unknown>(
+ 		`
++		const __tracks = window.__editor.scenes.getActiveScene().tracks;
++		const __all = [__tracks.main, ...(__tracks.overlay ?? []), ...(__tracks.audio ?? [])].filter(Boolean);
++		const trackOf = (id) => {
++			const t = __all.find((tr) => (tr.elements ?? []).some((el) => el.id === id));
++			if (!t) throw new Error("element not found: " + id);
++			return t.id;
++		};
+ 		const t = window.__opencut.mediaTimeFromSeconds({ seconds: args.time });
+-		window.__editor.timeline.splitElements({ elements: args.elementIds, time: t });
+-		return { ok: true, totalDuration: window.__editor.timeline.getTotalDuration() };
++		const rightSide = window.__editor.timeline.splitElements({
++			elements: args.elementIds.map((id) => ({ trackId: trackOf(id), elementId: id })),
++			splitTime: t,
++		});
++		return { ok: rightSide.length > 0, rightSide, totalDuration: window.__editor.timeline.getTotalDuration() };
+ 		`,
+ 		{ ...input },
+ 	);
+@@ -213,11 +225,20 @@ export async function splitAt(input: SplitAtInput) {
+ export async function moveElement(input: MoveInput) {
+ 	return evalInEditor<unknown>(
+ 		`
++		const __tracks = window.__editor.scenes.getActiveScene().tracks;
++		const __all = [__tracks.main, ...(__tracks.overlay ?? []), ...(__tracks.audio ?? [])].filter(Boolean);
++		const trackOf = (id) => {
++			const t = __all.find((tr) => (tr.elements ?? []).some((el) => el.id === id));
++			if (!t) throw new Error("element not found: " + id);
++			return t.id;
++		};
++		const sourceTrackId = trackOf(args.elementId);
+ 		const move = {
+ 			elementId: args.elementId,
++			sourceTrackId,
++			targetTrackId: args.newTrackId ?? sourceTrackId,
+ 			newStartTime: window.__opencut.mediaTimeFromSeconds({ seconds: args.newStartTime }),
+ 		};
+-		if (args.newTrackId) move.newTrackId = args.newTrackId;
+ 		window.__editor.timeline.moveElements({ moves: [move] });
+ 		return { ok: true };
+ 		`,
+@@ -228,12 +249,13 @@ export async function moveElement(input: MoveInput) {
+ export async function trimElement(input: TrimInput) {
+ 	return evalInEditor<unknown>(
+ 		`
++		const toTicks = (s) => (s === undefined || s === null ? undefined : window.__opencut.mediaTimeFromSeconds({ seconds: s }));
+ 		window.__editor.timeline.updateElementTrim({
+ 			elementId: args.elementId,
+-			trimStart: args.trimStart ?? 0,
+-			trimEnd: args.trimEnd ?? 0,
+-			startTime: args.startTime ?? undefined,
+-			duration: args.duration ?? undefined,
++			trimStart: toTicks(args.trimStart ?? 0),
++			trimEnd: toTicks(args.trimEnd ?? 0),
++			startTime: toTicks(args.startTime),
++			duration: toTicks(args.duration),
+ 		});
+ 		return { ok: true };
+ 		`,
+@@ -244,7 +266,16 @@ export async function trimElement(input: TrimInput) {
+ export async function deleteElements(input: DeleteInput) {
+ 	return evalInEditor<unknown>(
+ 		`
+-		window.__editor.timeline.deleteElements({ elements: args.elementIds });
++		const __tracks = window.__editor.scenes.getActiveScene().tracks;
++		const __all = [__tracks.main, ...(__tracks.overlay ?? []), ...(__tracks.audio ?? [])].filter(Boolean);
++		const trackOf = (id) => {
++			const t = __all.find((tr) => (tr.elements ?? []).some((el) => el.id === id));
++			if (!t) throw new Error("element not found: " + id);
++			return t.id;
++		};
++		window.__editor.timeline.deleteElements({
++			elements: args.elementIds.map((id) => ({ trackId: trackOf(id), elementId: id })),
++		});
+ 		return { ok: true };
+ 		`,
+ 		{ ...input },
+@@ -260,13 +291,29 @@ export async function redo() {
+ }
+ 
+ export async function exportProject(input: ExportInput) {
+-	return evalInEditor<unknown>(
++	const { outputPath, ...options } = input;
++	// The rendered file is an ArrayBuffer, which page.evaluate can't return as
++	// JSON: base64 it in the page and write it to disk here.
++	const result = await evalInEditor<{ success: boolean; error?: string; base64?: string }>(
+ 		`
+ 		const result = await window.__editor.renderer.exportProject({ options: args });
+-		return result;
++		if (!result.success || !result.buffer) return { success: result.success, error: result.error };
++		const bytes = new Uint8Array(result.buffer);
++		let bin = "";
++		for (let i = 0; i < bytes.length; i += 0x8000) {
++			bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
++		}
++		return { success: true, base64: btoa(bin) };
+ 		`,
+-		{ ...input },
++		{ ...options },
+ 	);
++	if (!result.success || !result.base64) {
++		return { success: false, error: result.error ?? "export returned no file" };
++	}
++	const data = Buffer.from(result.base64, "base64");
++	const path = outputPath ?? `/tmp/opencut-export-${Date.now()}.${options.format}`;
++	await writeFile(path, data);
++	return { success: true, path, bytes: data.length };
+ }
+ 
+ export async function screenshot(input: ScreenshotInput) {
