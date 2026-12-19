@@ -1,7 +1,8 @@
 """Word-level transcription with faster-whisper -> JSON [{text,start,end}].
 Usage: python3 -I scripts/transcribe.py <audio.wav> <out.json> [model] [lang]
 """
-import json, sys
+import json, sys, wave
+import numpy as np
 from faster_whisper import WhisperModel
 
 audio, out = sys.argv[1], sys.argv[2]
@@ -9,8 +10,10 @@ model_name = sys.argv[3] if len(sys.argv) > 3 else "large-v3-turbo"
 lang = sys.argv[4] if len(sys.argv) > 4 and sys.argv[4] != "auto" else None
 
 model = WhisperModel(model_name, device="cpu", compute_type="int8", cpu_threads=4)
+with wave.open(audio) as w:  # 16k mono wav; avoids PyAV version issues
+    pcm = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(np.float32) / 32768
 segments, info = model.transcribe(
-    audio, language=lang, word_timestamps=True, vad_filter=True,
+    pcm, language=lang, word_timestamps=True, vad_filter=True,
     vad_parameters={"min_silence_duration_ms": 400}, beam_size=5,
 )
 print(f"language={info.language} p={info.language_probability:.2f} dur={info.duration:.1f}s", flush=True)
