@@ -23,6 +23,14 @@
       "env": {
         "OPENCUT_BASE_URL": "http://localhost:3000"
       }
+    },
+    "repomix": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "repomix",
+        "--mcp"
+      ]
     }
   }
 }
