@@ -1,0 +1,15 @@
+{
+  "src": "source.mp4", "fps": 30, "duration": 8,
+  "segments": [{"start": 0, "end": 3}, {"start": 4, "end": 9}],
+  "words": [
+    {"text":"Ini","start":0.3,"end":0.6},{"text":"contoh","start":0.6,"end":1.0},{"text":"caption","start":1.0,"end":1.5},
+    {"text":"untuk","start":1.7,"end":2.0},{"text":"TikTok","start":2.0,"end":2.5},{"text":"dan","start":2.5,"end":2.7},
+    {"text":"Instagram","start":2.7,"end":3.4},{"text":"Reels.","start":3.4,"end":4.0}
+  ],
+  "highlightWords": ["TikTok", "Instagram"],
+  "hook": {"text": "Tajuk Hook Di Sini", "sub": "subtajuk kecil", "start": 0, "end": 3},
+  "callouts": [{"text": "Tip penting", "emoji": "💡", "start": 3.2, "end": 5.5, "position": "mid"}],
+  "cta": {"text": "Follow untuk lagi", "sub": "Share kat kawan!", "start": 5.8, "end": 8},
+  "sfx": [{"name":"whoosh","at":0},{"name":"pop","at":3.2},{"name":"ding","at":5.8}],
+  "zooms": [{"start": 2.0, "end": 2.6, "scale": 1.15}]
+}
