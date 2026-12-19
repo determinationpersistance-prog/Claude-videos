@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "yt-dlp": {
+      "type": "stdio",
+      "command": "yt-dlp-mcp",
+      "args": [],
+      "env": {}
+    }
+  }
+}
