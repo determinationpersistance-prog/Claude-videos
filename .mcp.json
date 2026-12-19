@@ -16,14 +16,12 @@
       ]
     },
     "opencut": {
-      "command": "bunx",
+      "command": "bash",
       "args": [
-        "tsx",
-        "/home/user/opencut-mcp/src/index.ts"
+        "${CLAUDE_PROJECT_DIR:-.}/tools/opencut-mcp/run.sh"
       ],
       "env": {
-        "OPENCUT_BASE_URL": "http://localhost:3000",
-        "OPENCUT_CHROMIUM_PATH": "/opt/pw-browsers/chromium-1243/chrome-linux64/chrome"
+        "OPENCUT_BASE_URL": "http://localhost:3000"
       }
     }
   }
