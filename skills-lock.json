@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "claude-awesome-video-creation": {
+      "commit": "c9113a0ee13b3dbeceeae2234bed54bf6d744e72",
+      "computedHash": "1332f3e4b493e09da1b1cc53e5ae4ac3cea673254db6d6dbfe82af52f5f8a501",
+      "skillPath": "skills/claude-awesome-video-creation/SKILL.md",
+      "source": "HaochenSHI66/claude-awesome-video-creation",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
