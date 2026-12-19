@@ -5,3 +5,4 @@ public/*.wav
 !public/sfx/*.wav
 raw/
 *.log
+public/poster/
